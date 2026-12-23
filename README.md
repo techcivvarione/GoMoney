@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GoMoney
 
-## Getting Started
+Adds up your Zomato spending from an iPhone screen recording or screenshots of your order history. No Zomato login.
 
-First, run the development server:
+## Run
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm test
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Deploys to Vercel with default settings. There are no environment variables and no backend.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How it works
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `lib/ocr.ts` reads each image or video frame in the browser with Tesseract. The English model has no `₹` and reads `₹78` as `378`, so each amount is read again by the Tamil model, which knows the symbol. An amount is verified only when both agree. Everything else goes under "Check these amounts".
+- `lib/orders.ts` turns text into orders. An order is identified by the minute it was placed, so overlapping screenshots count once.
+- Orders are saved in the browser's `localStorage`. The production Content Security Policy blocks requests to any other server.
+- `scripts/copy-ocr-assets.mjs` copies the OCR engine into `public/ocr` before `dev` and `build`.
 
-## Learn More
+## Limits
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Refunds that the order history does not label as cancelled must be marked by hand.
+- When Zomato shows no year, the most recent matching past date is used.
+- Clearing Safari website data deletes saved orders. Export a CSV to keep a copy.
