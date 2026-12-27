@@ -1,198 +1,130 @@
+import raw from "./screens.json";
+
+export type Screen = {
+  /** Screen name. */
+  n: string;
+  /** Width / height in feet, when published. */
+  w?: number;
+  h?: number;
+  /** Aspect ratio (width : 1), when published. */
+  r?: number;
+  /** Seat count, row count and best rows [from, to], when published. */
+  s?: number;
+  rw?: number;
+  b?: string[];
+  /** Extra technical details, keyed by label (Projector, Brightness, Speakers…). */
+  d?: Record<string, string>;
+  /** Member ratings: [overall, count, picture, sound, seats]. */
+  t?: number[];
+  /** Projector, audio, resolution. */
+  p?: string;
+  a?: string;
+  q?: string;
+};
+
 export type Theatre = {
-  id: string;
-  name: string;
-  screen: string;
-  area: string;
-  /** Screen width / height in feet. */
-  w: number;
-  h: number;
-  /** True when height is derived from width and the stated aspect ratio. */
-  derived?: boolean;
-  format: string;
-  projection: string;
-  sound: string;
-  seats?: number;
+  n: string;
+  a: string;
+  s: Screen[];
+  slug: string;
+  chain: string;
+  /** Widest published screen, in feet (0 when none is published). */
+  max: number;
 };
 
-// Dimensions are from public reporting (Telangana Today, Siasat,
-// hyderabadtheatres.com). Sources disagree in places; treat as approximate.
-export const THEATRES: Theatre[] = [
-  {
-    id: "pcx",
-    name: "Prasads Multiplex",
-    screen: "PCX · Screen 6",
-    area: "Necklace Road",
-    w: 101.6,
-    h: 64,
-    format: "Giant 1.59:1",
-    projection: "Barco dual 4K laser",
-    sound: "Dolby Atmos",
-    seats: 630,
-  },
-  {
-    id: "devi",
-    name: "Devi 70MM",
-    screen: "Single screen",
-    area: "RTC X Roads",
-    w: 83,
-    h: 35,
-    format: "Scope 2.39:1",
-    projection: "Barco 4K RGB laser",
-    sound: "Dolby Atmos",
-    seats: 1306,
-  },
-  {
-    id: "allu",
-    name: "Allu Cinemas",
-    screen: "Dolby Cinema",
-    area: "Kokapet",
-    w: 75,
-    h: 40.5,
-    format: "Flat 1.85:1",
-    projection: "Dual 4K Dolby Vision laser",
-    sound: "Dolby Atmos",
-    seats: 644,
-  },
-  {
-    id: "vimal",
-    name: "Mythri Vimal 70MM",
-    screen: "Single screen",
-    area: "Balanagar",
-    w: 70,
-    h: 29.3,
-    format: "Scope 2.39:1",
-    projection: "Digital cinema",
-    sound: "—",
-  },
-  {
-    id: "sandhya",
-    name: "Sandhya 70MM",
-    screen: "Single screen",
-    area: "RTC X Roads",
-    w: 68,
-    h: 28,
-    format: "Scope 2.43:1",
-    projection: "4K Xenon",
-    sound: "Dolby Atmos",
-    seats: 1323,
-  },
-  {
-    id: "aaa",
-    name: "AAA Cinemas",
-    screen: "Screen 1",
-    area: "Ameerpet",
-    w: 67,
-    h: 28,
-    derived: true,
-    format: "Scope 2.39:1",
-    projection: "Barco 4K laser",
-    sound: "Dolby Atmos",
-    seats: 422,
-  },
-  {
-    id: "viswanath",
-    name: "Viswanath 70MM",
-    screen: "Single screen",
-    area: "Kukatpally",
-    w: 66,
-    h: 27,
-    format: "Scope 2.44:1",
-    projection: "4K laser",
-    sound: "Dolby Atmos",
-  },
-  {
-    id: "ranga",
-    name: "Mythri Ranga",
-    screen: "Dolby Cinema",
-    area: "Jeedimetla",
-    w: 65,
-    h: 31,
-    format: "Hybrid 2.1:1",
-    projection: "Dolby Vision",
-    sound: "Dolby Atmos",
-    seats: 728,
-  },
-  {
-    id: "amb",
-    name: "AMB Cinemas",
-    screen: "Screen 1 · HDR by Barco",
-    area: "Gachibowli",
-    w: 60.3,
-    h: 25.2,
-    derived: true,
-    format: "Scope 2.39:1",
-    projection: "Barco LS4K HDR laser",
-    sound: "Dolby Atmos",
-    seats: 436,
-  },
-  {
-    id: "pcx-hdr",
-    name: "Prasads Multiplex",
-    screen: "PCX HDR · Screen 4",
-    area: "Necklace Road",
-    w: 59,
-    h: 31,
-    format: "Flat 1.89:1",
-    projection: "Barco LS4K-P HDR laser",
-    sound: "Dolby Atmos",
-    seats: 390,
-  },
-  {
-    id: "art",
-    name: "ART Cinemas",
-    screen: "EPIQ",
-    area: "Vanasthalipuram",
-    w: 57,
-    h: 30,
-    format: "EPIQ 1.9:1",
-    projection: "Barco 4K laser",
-    sound: "Dolby Atmos",
-  },
-  {
-    id: "sudarshan",
-    name: "Sudarshan 35MM",
-    screen: "Single screen",
-    area: "RTC X Roads",
-    w: 55,
-    h: 23,
-    derived: true,
-    format: "Scope 2.39:1",
-    projection: "Barco 4K RGB laser",
-    sound: "Dolby Atmos",
-    seats: 1216,
-  },
-];
+export type Ref = { ti: number; si: number };
 
-export const MAX_W = Math.max(...THEATRES.map((t) => t.w));
-export const MAX_H = Math.max(...THEATRES.map((t) => t.h));
+export const CHAINS = ["PVR", "INOX", "Asian", "AMB", "Cinepolis", "Miraj", "Mythri", "Independent"] as const;
 
-export type Trailer = {
-  id: string;
-  title: string;
-  by: string;
-  /** YouTube video id. */
-  yt: string;
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+function chainOf(name: string): string {
+  if (/^PVR/i.test(name)) return "PVR";
+  if (/^INOX/i.test(name)) return "INOX";
+  if (/^Asian/i.test(name)) return "Asian";
+  if (/^AMB/i.test(name)) return "AMB";
+  if (/^Cinepolis/i.test(name)) return "Cinepolis";
+  if (/^Miraj/i.test(name)) return "Miraj";
+  if (/^Mythri/i.test(name)) return "Mythri";
+  return "Independent";
+}
+
+// Screen data compiled from hyderabadtheatres.com. Treat as approximate.
+export const THEATRES: Theatre[] = (raw as Pick<Theatre, "n" | "a" | "s">[])
+  .map((t) => ({
+    ...t,
+    slug: slugify(t.n),
+    chain: chainOf(t.n),
+    max: Math.max(0, ...t.s.map((x) => x.w ?? 0)),
+  }))
+  .sort((x, y) => x.n.localeCompare(y.n));
+
+export const SCREEN_COUNT = THEATRES.reduce((n, t) => n + t.s.length, 0);
+
+/** Ratio used when a screen's own ratio is not published. */
+export const DEFAULT_RATIO = 2.39;
+
+export const ratioOf = (s: Screen) => s.r ?? (s.w && s.h ? s.w / s.h : DEFAULT_RATIO);
+export const heightOf = (s: Screen) => (s.w ? (s.h ?? s.w / ratioOf(s)) : undefined);
+
+/** Premium format a screen belongs to, if any. */
+export const FORMATS = ["IMAX", "Dolby Cinema", "P[XL]", "EPIQ", "4DX", "LED", "PCX"] as const;
+export function formatOf(s: Screen): (typeof FORMATS)[number] | undefined {
+  const hay = `${s.n} ${s.p ?? ""} ${s.d?.Picture ?? ""}`;
+  if (/imax/i.test(hay)) return "IMAX";
+  if (/dolby cinema|dolby vision/i.test(hay)) return "Dolby Cinema";
+  if (/p\[xl\]|pxl/i.test(hay)) return "P[XL]";
+  if (/epiq/i.test(s.n)) return "EPIQ";
+  if (/4dx/i.test(hay)) return "4DX";
+  if (/\bled\b/i.test(hay)) return "LED";
+  if (/pcx/i.test(s.n)) return "PCX";
+  return undefined;
+}
+
+export const widestScreen = (t: Theatre) =>
+  t.s.reduce((best, x, i, all) => ((x.w ?? 0) > (all[best].w ?? 0) ? i : best), 0);
+
+export const findTheatre = (slug: string | null) => {
+  const i = slug ? THEATRES.findIndex((t) => t.slug === slug) : -1;
+  return i >= 0 ? i : THEATRES.findIndex((t) => /^Prasads/.test(t.n));
 };
 
-export const TRAILERS: Trailer[] = [
-  { id: "varanasi", title: "Varanasi", by: "S. S. Rajamouli", yt: "GFCvD76qwPA" },
-  { id: "odyssey", title: "The Odyssey", by: "Christopher Nolan", yt: "f_bKjZeJBBI" },
-  { id: "dune3", title: "Dune: Part Three", by: "Denis Villeneuve", yt: "NdvqHc56lE0" },
-  { id: "doomsday", title: "Avengers: Doomsday", by: "Russo Brothers", yt: "Wb8Tq_HD4E8" },
-  { id: "ramayana", title: "Ramayana", by: "Nitesh Tiwari", yt: "1zip1rNaNYs" },
-  { id: "peddi", title: "Peddi", by: "Buchi Babu Sana", yt: "P5gLBHhRkpw" },
-  { id: "spiderman", title: "Spider-Man: Brand New Day", by: "Destin Daniel Cretton", yt: "BwntXFBNfOA" },
-  { id: "avatar3", title: "Avatar: Fire and Ash", by: "James Cameron · Telugu", yt: "6VmJ_VCjCG0" },
-  { id: "baahubali", title: "Baahubali: The Epic", by: "S. S. Rajamouli · Telugu", yt: "dRvmrYh6lZc" },
-];
+export const hallHref = (t: Theatre, si: number, film?: string) =>
+  `/hall?t=${t.slug}&s=${si}${film ? `&v=${film}` : ""}`;
 
-/** Picture shape inside the 16:9 YouTube frame (trailers often bake in black bars). */
-export const PICTURE_RATIOS = [
-  { label: "16:9", value: 16 / 9 },
-  { label: "1.90", value: 1.9 },
-  { label: "2.20", value: 2.2 },
-  { label: "2.39", value: 2.39 },
-];
+export const ALL_SCREENS = THEATRES.flatMap((t, ti) => t.s.map((s, si) => ({ t, s, ti, si })));
+
+/** Largest screens by published width. */
+export const BIGGEST = [...ALL_SCREENS].filter((x) => x.s.w).sort((a, b) => b.s.w! - a.s.w!);
+
+/** Best-rated screens: member rating with at least 10 ratings, ties broken by width. */
+export const TOP_RATED = [...ALL_SCREENS]
+  .filter((x) => x.s.t && x.s.t[1] >= 10)
+  .sort((a, b) => b.s.t![0] - a.s.t![0] || (b.s.w ?? 0) - (a.s.w ?? 0));
+
+/** Default line-up for the head-to-head: the city's flagship screens. */
+export const FLAGSHIPS: Ref[] = (() => {
+  const out: Ref[] = [];
+  const add = (theatre: RegExp, screen?: RegExp) =>
+    THEATRES.forEach((t, ti) => {
+      if (!theatre.test(t.n)) return;
+      t.s.forEach((x, si) => {
+        if (!screen || screen.test(x.n)) out.push({ ti, si });
+      });
+    });
+  add(/^Allu Cinemas/i, /dolby/i);
+  add(/^Prasads Multiplex/i);
+  add(/^Mythri Vimal/i);
+  add(/^Mythri Ranga/i);
+  add(/^Devi 70MM/i);
+  add(/^AMB Cinemas$/i, /screen 1/i);
+  add(/^PVR Lakeshore/i, /p\[xl\]/i);
+  return out;
+})();
 
 const YT_ID = /^[\w-]{11}$/;
 
